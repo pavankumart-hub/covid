@@ -1,0 +1,8 @@
+groq>=0.30
+langchain>=1.0
+langchain-core>=1.0
+langchain-groq>=1.0
+pydantic>=2.7
+streamlit>=1.40
+python-dotenv>=1.0
+jupyter>=1.0
