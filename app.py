@@ -204,16 +204,6 @@ with st.sidebar:
 
 st.markdown(
     """
-    <div class="hero">
-
-        <h1>🩺 Covid<span>Care</span></h1>
-
-        <p>
-            Ask about COVID-19 symptoms, testing,
-            isolation and prevention.
-        </p>
-
-    </div>
 
     <div class="warn">
         ⚠️ General information only.
