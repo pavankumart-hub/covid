@@ -64,15 +64,15 @@ def default_key() -> str:
 # ───────────────────────── Sidebar ─────────────────────────
 with st.sidebar:
     st.markdown("### ⚙️ Settings")
-    api_key = st.text_input(
-        "Groq API key",
-        type="password",
-        value=default_key(),
-        help="Free key at console.groq.com",
-    )
+    # api_key = st.text_input(
+    #     "Groq API key",
+    #     type="password",
+    #     value=default_key(),
+    #     help="Free key at console.groq.com",
+    # )
     model = st.selectbox(
         "Model",
-        ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
+        ["openai/gpt-oss-120b", "meta-llama/llama-prompt-guard-2-22m"],
         help="Model names change. Check the Groq console if one stops working.",
     )
     audience = st.radio("Explain for", ["Adult", "Elderly person", "Child"], horizontal=False)
