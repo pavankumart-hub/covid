@@ -1,23 +1,8 @@
 
-"""
-CovidCare: COVID-19 Help Chatbot
-Powered by Groq + LangChain + Streamlit
-
-Run:
-    streamlit run app.py
-
-API Key:
-    Read automatically from .streamlit/secrets.toml
-    or environment variable GROQ_API_KEY.
-
-General information only. Not a substitute for a doctor.
-"""
-
 import os
-
 import streamlit as st
-from dotenv import load_dotenv
 
+from dotenv import load_dotenv
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
@@ -25,22 +10,20 @@ from langchain_groq import ChatGroq
 
 
 # --------------------------------------------------
-# ENVIRONMENT SETUP
+# ENVIRONMENT AND API KEY
 # --------------------------------------------------
 
 load_dotenv()
 
 
 def get_groq_api_key():
-    """Read API key from environment or Streamlit secrets."""
+    """Get Groq API key from environment or Streamlit secrets."""
 
-    # First priority: environment variable / .env
     api_key = os.getenv("GROQ_API_KEY")
 
     if api_key:
         return api_key
 
-    # Second priority: Streamlit secrets
     try:
         return st.secrets.get("GROQ_API_KEY", "")
     except Exception:
@@ -50,10 +33,7 @@ def get_groq_api_key():
 api_key = get_groq_api_key()
 
 if not api_key:
-    st.error(
-        "GROQ_API_KEY not found. "
-        "Please configure it in .streamlit/secrets.toml."
-    )
+    st.error("GROQ_API_KEY not found. Configure .streamlit/secrets.toml.")
     st.stop()
 
 
@@ -82,44 +62,6 @@ st.markdown(
 
     html, body, [class*="css"] {
         font-family: 'DM Sans', sans-serif;
-    }
-
-    .hero {
-        background: linear-gradient(
-            135deg,
-            #12151C 0%,
-            #1C2130 100%
-        );
-        border-radius: 20px;
-        padding: 28px 32px;
-        margin-bottom: 18px;
-        border: 1px solid #2A3142;
-    }
-
-    .hero h1 {
-        font-family: 'Space Grotesk', sans-serif;
-        color: #F3EFE6;
-        font-size: 2.2rem;
-        margin: 0;
-    }
-
-    .hero h1 span {
-        color: #F2A541;
-    }
-
-    .hero p {
-        color: #A9B1C2;
-        margin: 6px 0 0;
-        font-size: 1.02rem;
-    }
-
-    .warn {
-        background: #FBE9E7;
-        color: #8E2B2B;
-        border-radius: 12px;
-        padding: 10px 16px;
-        font-size: 0.92rem;
-        margin-bottom: 14px;
     }
 
     .stChatMessage {
@@ -159,16 +101,14 @@ with st.sidebar:
     model = st.selectbox(
         "Model",
         [
-            "openai/gpt-oss-120b",
-            "meta-llama/llama-prompt-guard-2-22m"
+            "openai/gpt-oss-120b"
         ],
         help="Select a Groq-supported model."
     )
 
     audience = st.radio(
         "Explain for",
-        ["Adult", "Elderly person", "Child"],
-        horizontal=False
+        ["Adult", "Elderly person", "Child"]
     )
 
     temperature = st.slider(
@@ -193,22 +133,56 @@ with st.sidebar:
         st.session_state.history = []
         st.rerun()
 
-    st.caption(
-        "🚑 Emergency? Call 112 in India."
-    )
+    st.caption("🚑 Emergency? Call 112 in India.")
 
 
 # --------------------------------------------------
-# HEADER
+# HEADER - COVIDCARE
 # --------------------------------------------------
 
 st.markdown(
     """
+    <div style="
+        background: linear-gradient(135deg, #12151C, #1C2130);
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 18px;
+        border: 1px solid #2A3142;
+    ">
 
-    <div class="warn">
+        <h1 style="
+            color: #F3EFE6;
+            font-family: sans-serif;
+            font-size: 38px;
+            margin: 0;
+            line-height: 1.3;
+        ">
+            🩺 Covid<span style="color:#F2A541;">Care</span>
+        </h1>
+
+        <p style="
+            color: #A9B1C2;
+            font-size: 16px;
+            margin-top: 8px;
+            margin-bottom: 0;
+        ">
+            Ask about COVID-19 symptoms, testing,
+            isolation and prevention.
+        </p>
+
+    </div>
+
+    <div style="
+        background: #FBE9E7;
+        color: #8E2B2B;
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: 14px;
+        margin-bottom: 18px;
+    ">
         ⚠️ General information only.
         CovidCare does not diagnose.
-        Please see a doctor for medical advice.
+        Please consult a doctor for medical advice.
     </div>
     """,
     unsafe_allow_html=True
@@ -252,11 +226,7 @@ def build_chain(key, model_name, temp):
     prompt = ChatPromptTemplate.from_messages(
         [
             ("system", SYSTEM_PROMPT),
-
-            MessagesPlaceholder(
-                variable_name="history"
-            ),
-
+            MessagesPlaceholder(variable_name="history"),
             ("human", "{question}")
         ]
     )
@@ -267,9 +237,7 @@ def build_chain(key, model_name, temp):
         api_key=key
     )
 
-    chain = prompt | llm | StrOutputParser()
-
-    return chain
+    return prompt | llm | StrOutputParser()
 
 
 # --------------------------------------------------
@@ -287,7 +255,7 @@ AVATARS = {
 
 
 # --------------------------------------------------
-# DISPLAY PREVIOUS MESSAGES
+# DISPLAY CHAT HISTORY
 # --------------------------------------------------
 
 for msg in st.session_state.history:
@@ -298,11 +266,7 @@ for msg in st.session_state.history:
         else "assistant"
     )
 
-    with st.chat_message(
-        role,
-        avatar=AVATARS[role]
-    ):
-
+    with st.chat_message(role, avatar=AVATARS[role]):
         st.markdown(msg.content)
 
 
@@ -332,7 +296,6 @@ if not st.session_state.history:
             key=f"starter_{i}",
             use_container_width=True
         ):
-
             clicked = q
 
 
@@ -340,9 +303,7 @@ if not st.session_state.history:
 # USER INPUT
 # --------------------------------------------------
 
-question = st.chat_input(
-    "Type your question..."
-) or clicked
+question = st.chat_input("Type your question...") or clicked
 
 
 # --------------------------------------------------
@@ -351,11 +312,7 @@ question = st.chat_input(
 
 if question:
 
-    with st.chat_message(
-        "user",
-        avatar=AVATARS["user"]
-    ):
-
+    with st.chat_message("user", avatar=AVATARS["user"]):
         st.markdown(question)
 
     chain = build_chain(
@@ -364,15 +321,9 @@ if question:
         temperature
     )
 
-    # Retrieve recent conversation history
-    recent = st.session_state.history[
-        -2 * memory_turns:
-    ]
+    recent = st.session_state.history[-2 * memory_turns:]
 
-    with st.chat_message(
-        "assistant",
-        avatar=AVATARS["assistant"]
-    ):
+    with st.chat_message("assistant", avatar=AVATARS["assistant"]):
 
         try:
 
@@ -388,13 +339,9 @@ if question:
 
         except Exception as e:
 
-            st.error(
-                f"Something went wrong: {e}"
-            )
-
+            st.error(f"Something went wrong: {e}")
             st.stop()
 
-    # Save conversation
     st.session_state.history.extend(
         [
             HumanMessage(content=question),
@@ -402,6 +349,5 @@ if question:
         ]
     )
 
-    # Refresh after quick-start button click
     if clicked:
         st.rerun()
